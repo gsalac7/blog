@@ -1,6 +1,6 @@
 // Everything about the site's identity lives here. Rename freely.
 export const SITE = {
-  title: 'Side Quests',
+  title: 'Gabe Salac',
   author: 'Gabe Salac',
   description: "Gabe Salac's blog: a software developer learning new things, picking up new hobbies and trying new experiences.",
   // Shown at the top of the home page.

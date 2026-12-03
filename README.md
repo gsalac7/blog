@@ -1,4 +1,4 @@
-# Side Quests
+# Gabe Salac — blog
 
 A personal blog, built with [Astro](https://astro.build), Tailwind CSS 4 and Markdown. Two pages: the posts and an
 About page. Every post is a file — no database, no admin panel.
