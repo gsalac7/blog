@@ -1,0 +1,47 @@
+---
+import Base from '../layouts/Base.astro';
+import PostCard from '../components/PostCard.astro';
+import { getPosts } from '../lib/content';
+import { CATEGORIES, SITE } from '../site';
+
+const posts = await getPosts();
+const used = Object.entries(CATEGORIES).filter(([key]) => posts.some((p) => p.data.category === key));
+---
+
+<Base>
+  <section class="rise pt-4 pb-12 sm:pt-8">
+    <h1 class="text-4xl leading-[1.15] sm:text-5xl">Hi, I'm {SITE.author}.</h1>
+    <p class="mt-5 font-serif text-xl leading-relaxed text-muted sm:text-[1.35rem]">{SITE.intro}</p>
+    <p class="mt-5 flex flex-wrap gap-x-6 gap-y-2">
+      <a href="/about" class="link">More about me</a>
+      <a href="/rss.xml" class="link">Subscribe via RSS</a>
+    </p>
+  </section>
+
+  <section>
+    <h2 class="eyebrow">Posts</h2>
+    {
+      used.length > 1 && (
+        <div class="mt-4 flex flex-wrap gap-2" data-filter-group="category">
+          <button class="chip" aria-pressed="true" data-value="all">
+            All
+          </button>
+          {used.map(([key, label]) => (
+            <button class="chip" aria-pressed="false" data-value={key}>
+              {label}
+            </button>
+          ))}
+        </div>
+      )
+    }
+    <div data-filter-list class="mt-4 border-t border-line">
+      {posts.map((post) => <PostCard post={post} />)}
+    </div>
+    <p data-filter-empty hidden class="py-10 text-muted">Nothing here yet.</p>
+  </section>
+</Base>
+
+<script>
+  import { setupFilters } from '../lib/filters';
+  document.addEventListener('astro:page-load', setupFilters);
+</script>

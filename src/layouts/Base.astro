@@ -1,0 +1,63 @@
+---
+import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+import Header from '../components/Header.astro';
+import { SITE } from '../site';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = SITE.description } = Astro.props;
+const pageTitle = title ? `${title} · ${SITE.title}` : SITE.title;
+---
+
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title={SITE.title} href="/rss.xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="description" content={description} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <title>{pageTitle}</title>
+    <script is:inline>
+      // Apply the saved theme before paint, and again after every page swap.
+      const applyTheme = (doc) => {
+        const saved = localStorage.getItem('theme');
+        doc.documentElement.dataset.theme = saved || 'light';
+      };
+      applyTheme(document);
+      document.addEventListener('astro:before-swap', (e) => applyTheme(e.newDocument));
+    </script>
+    <ClientRouter />
+  </head>
+  <body class="flex flex-col">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-accent focus:px-3 focus:py-2 focus:text-accent-ink"
+    >
+      Skip to content
+    </a>
+    <Header />
+    <main id="main" class="mx-auto w-full flex-1 px-5 pt-10 pb-24 sm:px-8 max-w-3xl">
+      <slot />
+    </main>
+    <footer class="border-t border-line">
+      <div class="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-5 py-8 text-sm text-muted sm:px-8">
+        <p>© {new Date().getFullYear()} {SITE.author}.</p>
+        <p class="flex gap-5 text-sm">
+          <a href="/rss.xml" class="hover:text-ink">RSS</a>
+          <a href="/about" class="hover:text-ink">About</a>
+          <a href="#main" class="hover:text-ink">Top ↑</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

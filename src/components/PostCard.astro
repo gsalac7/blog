@@ -1,0 +1,25 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { CATEGORIES, formatDate } from '../site';
+
+interface Props {
+  post: CollectionEntry<'posts'>;
+}
+const { post } = Astro.props;
+const { title, description, date, category } = post.data;
+---
+
+<a
+  href={`/blog/${post.id}`}
+  data-category={category}
+  class="group grid gap-x-6 gap-y-1 border-b border-line py-5 sm:grid-cols-[6.5rem_1fr_auto] sm:items-baseline"
+>
+  <time datetime={date.toISOString()} class="label">{formatDate(date)}</time>
+  <div>
+    <h3 class="text-xl transition-colors group-hover:text-accent">{title}</h3>
+    <p class="mt-1 text-muted">{description}</p>
+  </div>
+  <span class:list={['tint mt-2 justify-self-start sm:mt-0', `c-cat-${category}`]}>
+    {CATEGORIES[category]}
+  </span>
+</a>

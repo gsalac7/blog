@@ -1,0 +1,77 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getPosts } from '../../lib/content';
+import { CATEGORIES, formatDate } from '../../site';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post, i) => ({
+    params: { id: post.id },
+    props: { post, newer: posts[i - 1], older: posts[i + 1] },
+  }));
+}
+
+const { post, newer, older } = Astro.props;
+const { Content } = await render(post);
+const { title, description, date, category, tags, cover } = post.data;
+const words = (post.body ?? '').split(/\s+/).length;
+const minutes = Math.max(1, Math.round(words / 220));
+---
+
+<Base title={title} description={description}>
+  <article class="mx-auto max-w-[68ch]">
+    <header class="rise mb-10">
+      <div class="flex justify-between gap-4">
+        <a href="/" class="label hover:text-ink">← All posts</a>
+        {/* Only shown while running locally */}
+        {import.meta.env.DEV && <a href={`/write?post=${post.id}`} data-astro-reload class="label hover:text-ink">✎ Edit this post</a>}
+      </div>
+      <h1 class="mt-6 text-4xl leading-[1.1] sm:text-5xl">{title}</h1>
+      <p class="mt-4 text-xl text-muted">{description}</p>
+      <div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <span class={`tint c-cat-${category}`}>{CATEGORIES[category]}</span>
+        <time datetime={date.toISOString()} class="label">{formatDate(date, { month: 'long' })}</time>
+        <span class="label">{minutes} min read</span>
+      </div>
+    </header>
+
+    {cover && <Image src={cover} alt="" width={1400} class="mb-10 w-full rounded-lg" loading="eager" />}
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    {
+      tags.length > 0 && (
+        <ul class="mt-10 flex flex-wrap gap-2">
+          {tags.map((tag) => (
+            <li class="label rounded-full border border-line px-3 py-1">#{tag}</li>
+          ))}
+        </ul>
+      )
+    }
+
+    <nav aria-label="More posts" class="mt-14 grid gap-4 border-t border-line pt-8 sm:grid-cols-2">
+      {
+        older ? (
+          <a href={`/blog/${older.id}`} class="card p-4">
+            <span class="label">← Older</span>
+            <span class="mt-1 block font-display font-medium">{older.data.title}</span>
+          </a>
+        ) : (
+          <span />
+        )
+      }
+      {
+        newer && (
+          <a href={`/blog/${newer.id}`} class="card p-4 text-right">
+            <span class="label">Newer →</span>
+            <span class="mt-1 block font-display font-medium">{newer.data.title}</span>
+          </a>
+        )
+      }
+    </nav>
+  </article>
+</Base>
