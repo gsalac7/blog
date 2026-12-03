@@ -3,7 +3,7 @@ import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { getPosts } from '../../lib/content';
-import { CATEGORIES, formatDate } from '../../site';
+import { CATEGORIES, formatDate, url } from '../../site';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
@@ -24,9 +24,9 @@ const minutes = Math.max(1, Math.round(words / 220));
   <article class="mx-auto max-w-[68ch]">
     <header class="rise mb-10">
       <div class="flex justify-between gap-4">
-        <a href="/" class="label hover:text-ink">← All posts</a>
+        <a href={url('/')} class="label hover:text-ink">← All posts</a>
         {/* Only shown while running locally */}
-        {import.meta.env.DEV && <a href={`/write?post=${post.id}`} data-astro-reload class="label hover:text-ink">✎ Edit this post</a>}
+        {import.meta.env.DEV && <a href={url(`/write?post=${post.id}`)} data-astro-reload class="label hover:text-ink">✎ Edit this post</a>}
       </div>
       <h1 class="mt-6 text-4xl leading-[1.1] sm:text-5xl">{title}</h1>
       <p class="mt-4 text-xl text-muted">{description}</p>
@@ -56,7 +56,7 @@ const minutes = Math.max(1, Math.round(words / 220));
     <nav aria-label="More posts" class="mt-14 grid gap-4 border-t border-line pt-8 sm:grid-cols-2">
       {
         older ? (
-          <a href={`/blog/${older.id}`} class="card p-4">
+          <a href={url(`/posts/${older.id}`)} class="card p-4">
             <span class="label">← Older</span>
             <span class="mt-1 block font-display font-medium">{older.data.title}</span>
           </a>
@@ -66,7 +66,7 @@ const minutes = Math.max(1, Math.round(words / 220));
       }
       {
         newer && (
-          <a href={`/blog/${newer.id}`} class="card p-4 text-right">
+          <a href={url(`/posts/${newer.id}`)} class="card p-4 text-right">
             <span class="label">Newer →</span>
             <span class="mt-1 block font-display font-medium">{newer.data.title}</span>
           </a>

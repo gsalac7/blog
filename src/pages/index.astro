@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import PostCard from '../components/PostCard.astro';
 import { getPosts } from '../lib/content';
-import { CATEGORIES, SITE } from '../site';
+import { CATEGORIES, SITE, url } from '../site';
 
 const posts = await getPosts();
 const used = Object.entries(CATEGORIES).filter(([key]) => posts.some((p) => p.data.category === key));
@@ -13,8 +13,8 @@ const used = Object.entries(CATEGORIES).filter(([key]) => posts.some((p) => p.da
     <h1 class="text-4xl leading-[1.15] sm:text-5xl">Hi, I'm {SITE.author}.</h1>
     <p class="mt-5 font-serif text-xl leading-relaxed text-muted sm:text-[1.35rem]">{SITE.intro}</p>
     <p class="mt-5 flex flex-wrap gap-x-6 gap-y-2">
-      <a href="/about" class="link">More about me</a>
-      <a href="/rss.xml" class="link">Subscribe via RSS</a>
+      <a href={url('/about')} class="link">More about me</a>
+      <a href={url('/rss.xml')} class="link">Subscribe via RSS</a>
     </p>
   </section>
 

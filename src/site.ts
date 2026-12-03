@@ -36,3 +36,9 @@ export function formatDate(date: Date, opts: Intl.DateTimeFormatOptions = {}) {
     ...opts,
   });
 }
+
+// The site is served from a sub-folder (https://gsalac7.github.io/blog), so every internal
+// link goes through this: url('/about') becomes '/blog/about'. The folder is set by `base`
+// in astro.config.mjs.
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
+export const url = (path: string) => BASE + path;

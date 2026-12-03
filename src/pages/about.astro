@@ -3,6 +3,7 @@
 // Edit it from the Write page (under "Pages") rather than here.
 import { getEntry, render } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import { url } from '../site';
 
 const page = (await getEntry('pages', 'about'))!;
 const { Content } = await render(page);
@@ -10,7 +11,7 @@ const { Content } = await render(page);
 
 <Base title={page.data.title} description={page.data.description}>
   {/* Only shown while running locally */}
-  {import.meta.env.DEV && <a href="/write?page=about" data-astro-reload class="label hover:text-ink">✎ Edit this page</a>}
+  {import.meta.env.DEV && <a href={url('/write?page=about')} data-astro-reload class="label hover:text-ink">✎ Edit this page</a>}
   <h1 class="mt-2 text-4xl leading-[1.15] sm:text-5xl">{page.data.title}</h1>
   <div class="prose mt-8">
     <Content />

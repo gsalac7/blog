@@ -22,20 +22,25 @@ const MAX_UPLOAD = 40 * 1024 * 1024;
 export default function writer() {
   let postsDir;
   let pagesDir;
+  let base = '';
   return {
     name: 'local-writer',
     hooks: {
       'astro:config:setup': ({ command, injectRoute, config }) => {
         postsDir = fileURLToPath(new URL('./src/content/posts/', config.root));
+        base = config.base.replace(/\/$/, '');
         pagesDir = fileURLToPath(new URL('./src/content/pages/', config.root));
         if (command === 'dev') {
           injectRoute({ pattern: '/write', entrypoint: './src/writer/write.astro' });
         }
       },
       'astro:server:setup': ({ server }) => {
-        server.middlewares.use('/__write', (req, res) => {
+        const endpoint = (req, res) => {
           handle(req, res, postsDir, pagesDir).catch((err) => send(res, err.status ?? 500, { error: err.message }));
-        });
+        };
+        // The dev server may or may not have stripped the base path by the time we see the request.
+        server.middlewares.use('/__write', endpoint);
+        if (base) server.middlewares.use(`${base}/__write`, endpoint);
       },
     },
   };

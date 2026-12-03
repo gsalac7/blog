@@ -7,9 +7,9 @@ import writer from './integrations/writer.mjs';
 
 // https://astro.build/config
 export default defineConfig({
-  // Change this to your real domain once you deploy (used for RSS + sitemap).
-  site: 'https://example.com',
-  redirects: { '/blog': '/' },
+  // Where the site lives: https://gsalac7.github.io/blog
+  site: 'https://gsalac7.github.io',
+  base: '/blog',
   integrations: [mdx(), sitemap(), writer()],
   vite: {
     plugins: [tailwindcss()],

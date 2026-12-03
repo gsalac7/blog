@@ -1,6 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { CATEGORIES, formatDate } from '../site';
+import { CATEGORIES, formatDate, url } from '../site';
 
 interface Props {
   post: CollectionEntry<'posts'>;
@@ -10,7 +10,7 @@ const { title, description, date, category } = post.data;
 ---
 
 <a
-  href={`/blog/${post.id}`}
+  href={url(`/posts/${post.id}`)}
   data-category={category}
   class="group grid gap-x-6 gap-y-1 border-b border-line py-5 sm:grid-cols-[6.5rem_1fr_auto] sm:items-baseline"
 >

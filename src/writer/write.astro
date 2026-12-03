@@ -2,7 +2,7 @@
 // The local post editor. Only exists while `npm run dev` is running (see integrations/writer.mjs).
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import { CATEGORIES, formatDate } from '../site';
+import { CATEGORIES, formatDate, url } from '../site';
 
 const posts = (await getCollection('posts')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 const pages = await getCollection('pages');
@@ -12,7 +12,7 @@ const pages = await getCollection('pages');
   <form id="writer" class="flex flex-col gap-5" novalidate>
     <div class="flex items-center justify-between gap-4">
       <p class="eyebrow" data-heading>New post</p>
-      <a href="/write" data-astro-reload data-new hidden class="label hover:text-ink">+ Start a new post</a>
+      <a href={url('/write')} data-astro-reload data-new hidden class="label hover:text-ink">+ Start a new post</a>
     </div>
 
     <input name="title" class="title" placeholder="Title" aria-label="Title" autocomplete="off" />
@@ -86,11 +86,11 @@ const pages = await getCollection('pages');
         posts.map((post) => (
           <li class="flex items-baseline gap-4 border-b border-line py-3">
             <span class="label w-24 shrink-0">{formatDate(post.data.date)}</span>
-            <a href={`/write?post=${post.id}`} data-astro-reload class="min-w-0 flex-1 truncate font-display text-lg hover:text-accent">
+            <a href={url(`/write?post=${post.id}`)} data-astro-reload class="min-w-0 flex-1 truncate font-display text-lg hover:text-accent">
               {post.data.title}
             </a>
             {post.data.draft && <span class="tint">Draft</span>}
-            <a href={`/blog/${post.id}`} class="label hover:text-ink">
+            <a href={url(`/posts/${post.id}`)} class="label hover:text-ink">
               View
             </a>
           </li>
@@ -105,10 +105,10 @@ const pages = await getCollection('pages');
       {
         pages.map((page) => (
           <li class="flex items-baseline gap-4 border-b border-line py-3">
-            <a href={`/write?page=${page.id}`} data-astro-reload class="min-w-0 flex-1 truncate font-display text-lg hover:text-accent">
+            <a href={url(`/write?page=${page.id}`)} data-astro-reload class="min-w-0 flex-1 truncate font-display text-lg hover:text-accent">
               {page.data.title}
             </a>
-            <a href={`/${page.id}`} class="label hover:text-ink">
+            <a href={url(`/${page.id}`)} class="label hover:text-ink">
               View
             </a>
           </li>
@@ -227,6 +227,7 @@ const pages = await getCollection('pages');
 
 <script>
   import { marked } from 'marked';
+  import { url } from '../site';
 
   const DRAFT_KEY = 'writer:unsaved-new-post';
   // Saving a post makes the dev server reload the page. This remembers where you were
@@ -261,7 +262,7 @@ const pages = await getCollection('pages');
     const params = new URLSearchParams(location.search);
     const kind = params.get('page') ? 'page' : 'post';
     let id = params.get('page') ?? params.get('post');
-    const viewHref = () => (kind === 'page' ? `/${id}` : `/blog/${id}`);
+    const viewHref = () => url(kind === 'page' ? `/${id}` : `/posts/${id}`);
     if (kind === 'page') form.querySelectorAll<HTMLElement>('[data-post-only]').forEach((el) => (el.hidden = true));
     let dirty = false;
 
@@ -322,13 +323,13 @@ const pages = await getCollection('pages');
       // The page reloaded before the address could be updated: go to the post that was just created.
       sessionStorage.setItem(AFTER_SAVE_KEY, JSON.stringify({ ...resume, wasNew: false }));
       localStorage.removeItem(DRAFT_KEY);
-      location.replace(`/write?post=${slugify(resume.title)}`);
+      location.replace(url(`/write?post=${slugify(resume.title)}`));
       return;
     }
 
     date.value = localToday();
     if (id) {
-      fetch(`/__write/${kind}?id=${encodeURIComponent(id)}`)
+      fetch(url(`/__write/${kind}?id=${encodeURIComponent(id)}`))
         .then(async (r) => {
           const json = await r.json();
           if (!r.ok) throw new Error(json.error);
@@ -386,7 +387,7 @@ const pages = await getCollection('pages');
         }),
       );
       try {
-        const r = await fetch('/__write/save', {
+        const r = await fetch(url('/__write/save'), {
           method: 'POST',
           headers: { 'content-type': 'application/json', 'x-writer': '1' },
           body: JSON.stringify(values()),
@@ -395,7 +396,7 @@ const pages = await getCollection('pages');
         if (!r.ok) throw new Error(json.error);
         if (!id) {
           id = json.id;
-          history.replaceState(null, '', `/write?post=${id}`);
+          history.replaceState(null, '', url(`/write?post=${id}`));
           localStorage.removeItem(DRAFT_KEY);
           setEditing('Editing');
         }
@@ -473,7 +474,7 @@ const pages = await getCollection('pages');
         say(`Adding ${file.name}…`);
         try {
           const name = file.name || `pasted.${file.type.split('/')[1]}`;
-          const r = await fetch(`/__write/upload?name=${encodeURIComponent(name)}`, {
+          const r = await fetch(url(`/__write/upload?name=${encodeURIComponent(name)}`), {
             method: 'POST',
             headers: { 'x-writer': '1', 'content-type': 'application/octet-stream' },
             body: file,
@@ -517,7 +518,7 @@ const pages = await getCollection('pages');
       const isPreview = tab === 'preview';
       form.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', String((b as HTMLElement).dataset.tab === tab)));
       if (isPreview) {
-        const md = body.value.replace(/\]\((?:\.\/|\.\.\/posts\/)images\//g, '](/__write/images/');
+        const md = body.value.replace(/\]\((?:\.\/|\.\.\/posts\/)images\//g, `](${url('/__write/images/')}`);
         preview.innerHTML = marked.parse(md, { async: false }) || '<p><em>Nothing to preview yet.</em></p>';
       }
       preview.hidden = !isPreview;
